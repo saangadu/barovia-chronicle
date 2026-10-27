@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Campañas</h1>
+<div class="card">
+  {% for c in campaigns %}<p><a href="/campaigns/{{ c.id }}">{{ c.name }}</a></p>
+  {% else %}<p class="muted">Aún no hay campañas.</p>{% endfor %}
+</div>
+<div class="card">
+  <form method="post" action="/campaigns">
+    <label>Nueva campaña <input name="name" required placeholder="La Maldición de Strahd"></label>
+    <button>Crear</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Notas — Sesión {{ gs.number }}{% endblock %}
+{% block nav %}{% include "_session_nav.html" %}{% endblock %}
+{% block content %}
+<h1>Notas de la sesión {{ gs.number }}</h1>
+{% for title, items in sections if items %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  {% for n in items %}
+  <p>{{ n.text }}{% for l in n.line_list() %} <a class="small" href="/sessions/{{ gs.id }}/transcript#seg-{{ l }}">#{{ l }}</a>{% endfor %}</p>
+  {% endfor %}
+</div>
+{% else %}<div class="card muted">Aún no hay notas.</div>{% endfor %}
+{% endblock %}

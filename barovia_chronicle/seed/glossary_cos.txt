@@ -1,0 +1,69 @@
+# Curse of Strahd proper nouns — biases Whisper spelling. One per line, most important first.
+Barovia
+Strahd von Zarovich
+Ireena Kolyana
+Ismark Kolyanovich
+Kolyan Indirovich
+Rose
+Thorn
+Rosavalda Durst
+Thornboldt Durst
+Gustav Durst
+Elisabeth Durst
+Walter
+Madam Eva
+Vistani
+Tarokka
+Vallaki
+Krezk
+Castillo Ravenloft
+Ravenloft
+Tser Pool
+Donavich
+Doru
+Bildrath
+Mad Mary
+Gertruda
+Morgantha
+Old Bonegrinder
+Baron Vargas Vallakovich
+Lady Fiona Wachter
+Rictavio
+Rudolph van Richten
+Ezmerelda d'Avenir
+Blinsky
+Izek Strazni
+Urwin Martikov
+Abadía de Santa Markovia
+Abad
+Vasilka
+Argynvostholt
+Vladimir Horngaard
+Yester Hill
+Van Hal
+Wizard of Wines
+Davian Martikov
+Amber Temple
+Rahadin
+Escher
+Ludmilla Vilisevic
+Anastrasya Karelova
+Sasha Ivliskova
+Patrina Velikovna
+Cyrus Belview
+Kasimir Velikov
+Arrigal
+Luvash
+Arabelle
+Baba Lysaga
+Berez
+Tatyana
+Sergei von Zarovich
+Lathander
+Morninglord
+Sunsword
+Icon of Ravenloft
+Tome of Strahd
+Holy Symbol of Ravenkind
+Vampiro
+Hombres lobo

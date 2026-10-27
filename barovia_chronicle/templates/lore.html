@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Mapa del lore — {{ c.name }}{% endblock %}
+{% block nav %}<a href="/campaigns/{{ c.id }}">{{ c.name }}</a><a href="/campaigns/{{ c.id }}/lore">Mapa del lore</a>{% endblock %}
+{% block content %}
+<h1>Mapa del lore</h1>
+<p class="small">
+  {% for t in types %}<label style="display:inline"><input type="checkbox" class="tf" value="{{ t }}" checked> {{ t }}</label> {% endfor %}
+  · Sesión <select id="sf"><option value="">todas</option></select>
+</p>
+<div class="lore">
+  <div id="cy"></div>
+  <div class="card" id="panel"><p class="muted">Haz clic en un nodo para ver sus detalles.</p></div>
+</div>
+<template id="tpl">
+  <h2 data-f="label"></h2>
+  <p class="muted small">Tipo: <span data-f="type"></span> · Sesiones: <span data-f="sessions"></span></p>
+  <p class="small">Alias: <span data-f="aliases"></span></p>
+  <form method="post" data-action="/entities/ID">
+    <label>Nombre <input name="name" required></label>
+    <label>Tipo <select name="type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+    <label>Descripción <textarea name="description" rows="3"></textarea></label>
+    <button>Guardar</button>
+  </form>
+  <form method="post" data-action="/entities/ID/merge">
+    <label>Fusionar con <select name="into_id">{% for e in entities %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></label>
+    <button class="secondary">Fusionar</button>
+  </form>
+  <form method="post" data-action="/entities/ID/delete" onsubmit="return confirm('¿Eliminar esta entidad?')">
+    <button class="secondary">Eliminar</button>
+  </form>
+</template>
+<script src="/static/cytoscape.min.js"></script>
+<script>
+const COLORS = {character: "#c0394b", location: "#3a7bd5", item: "#d4a017", faction: "#8e44ad", event: "#16a085", lore: "#7f8c8d"};
+const css = getComputedStyle(document.documentElement);
+fetch("/campaigns/{{ c.id }}/lore.json").then(r => r.json()).then(data => {
+  const sessions = [...new Set(data.nodes.flatMap(n => n.data.sessions))].sort((a, b) => a - b);
+  const sf = document.getElementById("sf");
+  sessions.forEach(s => sf.add(new Option(`Sesión ${s}`, s)));
+  const cy = cytoscape({
+    container: document.getElementById("cy"),
+    elements: [...data.nodes, ...data.edges],
+    style: [
+      {selector: "node", style: {"label": "data(label)", "background-color": n => COLORS[n.data("type")] || "#999",
+        "color": css.getPropertyValue("--text"), "font-size": 11, "text-valign": "bottom", "text-margin-y": 4}},
+      {selector: "edge", style: {"label": "data(label)", "width": 1.5, "curve-style": "bezier", "target-arrow-shape": "triangle",
+        "line-color": css.getPropertyValue("--line"), "target-arrow-color": css.getPropertyValue("--line"),
+        "color": css.getPropertyValue("--muted"), "font-size": 9, "text-rotation": "autorotate"}},
+      {selector: ".hidden", style: {"display": "none"}},
+      {selector: "node:selected", style: {"border-width": 3, "border-color": css.getPropertyValue("--text")}},
+    ],
+    layout: {name: "cose", animate: false, nodeRepulsion: 9000, idealEdgeLength: 90},
+  });
+  function filter() {
+    const types = [...document.querySelectorAll(".tf:checked")].map(i => i.value);
+    const s = sf.value ? Number(sf.value) : null;
+    cy.nodes().forEach(n => n.toggleClass("hidden", !types.includes(n.data("type")) || (s && !n.data("sessions").includes(s))));
+    cy.edges().forEach(e => e.toggleClass("hidden", e.source().hasClass("hidden") || e.target().hasClass("hidden")));
+  }
+  document.querySelectorAll(".tf").forEach(i => i.addEventListener("change", filter));
+  sf.addEventListener("change", filter);
+  cy.on("tap", "node", ev => {
+    const d = ev.target.data();
+    const panel = document.getElementById("panel");
+    panel.replaceChildren(document.getElementById("tpl").content.cloneNode(true));
+    panel.querySelector('[data-f="label"]').textContent = d.label;
+    panel.querySelector('[data-f="type"]').textContent = d.type;
+    panel.querySelector('[data-f="sessions"]').textContent = d.sessions.join(", ") || "—";
+    panel.querySelector('[data-f="aliases"]').textContent = d.aliases.join(", ") || "—";
+    panel.querySelectorAll("form").forEach(f => f.action = f.dataset.action.replace("ID", d.eid));
+    panel.querySelector('[name="name"]').value = d.label;
+    panel.querySelector('[name="type"]').value = d.type;
+    panel.querySelector('[name="description"]').value = d.description;
+    panel.querySelector('[name="into_id"] option[value="' + d.eid + '"]')?.remove();
+  });
+});
+</script>
+{% endblock %}

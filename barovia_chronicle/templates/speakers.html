@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Hablantes — Sesión {{ gs.number }}{% endblock %}
+{% block nav %}{% include "_session_nav.html" %}{% endblock %}
+{% block content %}
+<h1>¿Quién es quién?</h1>
+<p class="muted">Escucha los fragmentos y escribe el nombre del jugador. Usa <strong>DM</strong> para el narrador. Deja vacío para conservar la etiqueta.</p>
+{% if not samples %}<div class="card muted">Aún no hay transcripción.</div>{% endif %}
+<form method="post" action="/sessions/{{ gs.id }}/speakers">
+  <datalist id="names"><option>DM</option>{% for p in players %}<option>{{ p.name }}</option>{% endfor %}</datalist>
+  {% for label, segs in samples.items() %}
+  <div class="card">
+    <h2>{{ label }} <span class="muted small">({{ counts[label] }} intervenciones)</span></h2>
+    {% for s in segs %}
+    <p><span class="muted small">{{ fmt_time(s.start) }}</span> «{{ s.text }}»<br>
+      <audio controls preload="none" src="/sessions/{{ gs.id }}/audio#t={{ '%.1f' % s.start }},{{ '%.1f' % s.end }}"></audio></p>
+    {% endfor %}
+    <label>Nombre <input name="label:{{ label }}" list="names" value="{{ names.get(label, '') }}"></label>
+  </div>
+  {% endfor %}
+  {% if samples %}<button>Guardar{% if gs.status == "waiting_speakers" %} y continuar procesando{% endif %}</button>{% endif %}
+</form>
+{% if gs.status == "done" %}<p class="muted small">Los nombres se actualizan en la transcripción al instante. Para que lleguen a notas y diarios, reprocesa desde <em>extract</em> en la página de la sesión.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Transcripción — Sesión {{ gs.number }}{% endblock %}
+{% block nav %}{% include "_session_nav.html" %}{% endblock %}
+{% block content %}
+<h1>Transcripción</h1>
+<p><input id="q" placeholder="Buscar en la transcripción…" style="width:100%"></p>
+<div class="card">
+  {% for s in segs %}
+  <div class="seg" id="seg-{{ s.idx }}">
+    <span class="t">#{{ s.idx }} {{ fmt_time(s.start) }}</span><span class="who">{{ names.get(s.speaker, s.speaker) }}:</span>
+    <span class="txt">{{ s.text }}</span>
+    <details class="small"><summary class="muted">editar</summary>
+      <form method="post" action="/segments/{{ s.id }}"><textarea name="text" rows="2">{{ s.text }}</textarea><button>Guardar</button></form>
+    </details>
+  </div>
+  {% else %}<p class="muted">Aún no hay transcripción.</p>{% endfor %}
+</div>
+<script>
+  document.getElementById("q").addEventListener("input", e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll(".seg").forEach(el => {
+      el.style.display = !q || el.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+</script>
+{% endblock %}

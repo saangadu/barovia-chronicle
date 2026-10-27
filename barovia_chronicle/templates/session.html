@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Sesión {{ gs.number }}{% endblock %}
+{% block nav %}{% include "_session_nav.html" %}{% endblock %}
+{% block content %}
+<h1>Sesión {{ gs.number }}{% if gs.title %} — {{ gs.title }}{% endif %}</h1>
+<div class="card">
+  <p>Estado: <span class="badge s-{{ gs.status }}">{{ STATUS_ES[gs.status] }}</span>
+    {% if gs.stage and gs.status == "running" %} — etapa <strong>{{ gs.stage }}</strong>{% endif %}</p>
+  {% if gs.status == "running" %}<progress value="{{ gs.progress }}" max="1"></progress>{% endif %}
+  <p class="stages small">{% for s in STAGES %}<span class="{{ 's-done' if s in gs.done_list() else 'muted' }}">{{ '✔' if s in gs.done_list() else '○' }} {{ s }}</span>{% endfor %}</p>
+  {% if gs.status == "waiting_speakers" %}
+  <p><a class="btn" href="/sessions/{{ gs.id }}/speakers">Asignar nombres a los hablantes</a></p>
+  {% endif %}
+  {% if gs.status == "error" %}
+  <pre class="err">{{ gs.error }}</pre>
+  <form method="post" action="/sessions/{{ gs.id }}/retry"><button>Reintentar desde donde falló</button></form>
+  {% endif %}
+  {% if gs.status in ("queued", "running") %}<p class="muted small">El procesamiento puede tardar varias horas en CPU. Puedes cerrar esta página: sigue en segundo plano y se reanuda si se reinicia la app.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Volver a procesar</h2>
+  <form method="post" action="/sessions/{{ gs.id }}/rerun">
+    Desde la etapa <select name="stage">{% for s in STAGES %}<option {{ 'selected' if s == 'extract' }}>{{ s }}</option>{% endfor %}</select>
+    <button class="secondary">Reprocesar</button>
+  </form>
+  <p class="muted small">Ej.: después de corregir nombres o la transcripción, reprocesa desde <em>extract</em> para regenerar notas, diarios y lore. Los diarios aprobados no se sobrescriben.</p>
+</div>
+
+<div class="card">
+  <h2>Notas privadas del DM</h2>
+  <form method="post" action="/sessions/{{ gs.id }}/private-notes">
+    <textarea name="dm_private_notes" rows="4">{{ gs.dm_private_notes }}</textarea>
+    <button>Guardar</button>
+  </form>
+</div>
+
+<form method="post" action="/sessions/{{ gs.id }}/delete" onsubmit="return confirm('¿Eliminar esta sesión y todos sus datos?')">
+  <button class="secondary">Eliminar sesión</button>
+</form>
+
+{% if gs.status in ("queued", "running") %}
+<script>
+  const last = "{{ gs.status }}|{{ gs.stage }}";
+  setInterval(async () => {
+    const s = await (await fetch("/sessions/{{ gs.id }}/status")).json();
+    const bar = document.querySelector("progress");
+    if (bar) bar.value = s.progress;
+    if (`${s.status}|${s.stage}` !== last) location.reload();
+  }, 5000);
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{
+  "summary": "El grupo llegó a la casa de la familia Durst guiado por dos niños, Rose y Thorn, que pidieron rescatar a su hermano Walter. Exploraron la casa, encontraron una carta firmada con una S y un pasadizo secreto, y descubrieron en el ático que los niños eran fantasmas. Prometieron enterrar sus restos en la cripta.",
+  "moments": [
+    {"text": "Rose y Thorn piden ayuda frente a la casa", "lines": [2]},
+    {"text": "Kaelen encuentra una carta firmada con la letra S", "lines": [9]},
+    {"text": "En el ático aparecen los fantasmas de Rose y Thorn", "lines": [16]},
+    {"text": "Se escucha un cántico desde el sótano: es el momento", "lines": [24]}
+  ],
+  "decisions": [
+    {"text": "El grupo vota cuatro contra dos subir al ático antes que bajar al sótano", "lines": [15]},
+    {"text": "Mira promete enterrar los huesos de los niños en la cripta familiar", "lines": [19]}
+  ],
+  "questions": [
+    {"text": "¿Quién es S, el visitante de la carta?", "lines": [9]},
+    {"text": "¿Qué es el momento que anuncia el cántico?", "lines": [25]}
+  ],
+  "reminders": [
+    {"text": "Mira tiene una promesa pendiente con los fantasmas", "lines": [26]}
+  ],
+  "next_steps": [
+    {"text": "Bajar al sótano a buscar la cripta", "lines": [27]}
+  ],
+  "quotes": [
+    {"speaker": "Rick", "text": "Mira detrás del cuadro. Siempre hay algo detrás del cuadro.", "lines": [11]},
+    {"speaker": "Dorian", "text": "Ya tenemos dos fantasmas en el equipo, qué maravilla.", "lines": [21]}
+  ],
+  "quests": [
+    {"name": "Rescatar a Walter", "status": "activa", "detail": "Rose y Thorn dicen que su hermano sigue en la casa"},
+    {"name": "Enterrar a Rose y Thorn", "status": "activa", "detail": "Llevar sus huesos a la cripta familiar"}
+  ],
+  "loot": [
+    {"item": "50 monedas de oro", "holder": "Bram", "detail": ""},
+    {"item": "Carta firmada con S", "holder": "Kaelen", "detail": ""},
+    {"item": "Llave de hierro", "holder": "", "detail": "Encontrada en la biblioteca"}
+  ],
+  "entities": [
+    {"name": "Rose", "type": "character", "description": "Niña fantasma, hija de los Durst"},
+    {"name": "Thorn", "type": "character", "description": "Niño fantasma, hermano de Rose"},
+    {"name": "Walter", "type": "character", "description": "Hermano menor de Rose y Thorn"},
+    {"name": "Gustav Durst", "type": "character", "description": "Padre de la familia Durst"},
+    {"name": "Elisabeth Durst", "type": "character", "description": "Madre de la familia Durst"},
+    {"name": "Casa Durst", "type": "location", "description": "Casa alta de piedra al final del camino"},
+    {"name": "Carta firmada con S", "type": "item", "description": "Pide a la familia servir a un visitante"},
+    {"name": "Mira", "type": "character", "description": "Personaje jugador"},
+    {"name": "Bram", "type": "character", "description": "Personaje jugador"}
+  ],
+  "relations": [
+    {"source": "Rose", "target": "Thorn", "label": "hermana de"},
+    {"source": "Walter", "target": "Rose", "label": "hermano de"},
+    {"source": "Rose", "target": "Gustav Durst", "label": "hija de"},
+    {"source": "Rose", "target": "Elisabeth Durst", "label": "hija de"},
+    {"source": "Gustav Durst", "target": "Casa Durst", "label": "vive en"},
+    {"source": "Rose", "target": "Mira", "label": "habita la muñeca de"},
+    {"source": "Thorn", "target": "Bram", "label": "habita el juguete de"}
+  ]
+}

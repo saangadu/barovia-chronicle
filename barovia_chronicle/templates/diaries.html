@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Diarios — Sesión {{ gs.number }}{% endblock %}
+{% block nav %}{% include "_session_nav.html" %}{% endblock %}
+{% block content %}
+<h1>Diarios de la sesión {{ gs.number }}</h1>
+{% for d, title, hint in [(dm, "Diario del DM (privado)", "Incluye secretos y tus notas privadas. No lo compartas."),
+                          (player, "Diario de los jugadores", "Generado solo con lo que pasó en la mesa. Revísalo y apruébalo antes de compartir.")] %}
+<div class="card">
+  <h2>{{ title }} {% if d %}<span class="badge {{ 's-done' if d.status == 'approved' else 's-waiting_speakers' }}">{{ 'Aprobado' if d.status == 'approved' else 'Borrador' }}</span>{% endif %}</h2>
+  <p class="muted small">{{ hint }}</p>
+  {% if d %}
+  <details open><summary>Vista</summary><div class="diary">{{ d.text | md | safe }}</div></details>
+  <form method="post" action="/diaries/{{ d.id }}">
+    <textarea name="text" rows="14">{{ d.text }}</textarea>
+    <button name="action" value="save">Guardar</button>
+    {% if d.status == "approved" %}<button class="secondary" name="action" value="unapprove">Volver a borrador</button>
+    {% else %}<button class="secondary" name="action" value="approve">Aprobar</button>{% endif %}
+    <a href="/diaries/{{ d.id }}/export.md">Exportar .md</a> · <a href="/diaries/{{ d.id }}/export.html" target="_blank">Ver para compartir (HTML)</a>
+  </form>
+  {% else %}<p class="muted">Aún no generado.</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

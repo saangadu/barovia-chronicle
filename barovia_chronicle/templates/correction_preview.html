@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block nav %}<a href="/campaigns/{{ c.id }}">{{ c.name }}</a>{% endblock %}
+{% block content %}
+<h1>Vista previa: «{{ find }}» → «{{ replace }}»</h1>
+<div class="card">
+  {% if counts %}
+  <table>{% for label, n in counts.items() %}<tr><td>{{ label }}</td><td>{{ n }} coincidencias</td></tr>{% endfor %}</table>
+  <form method="post" action="/campaigns/{{ c.id }}/corrections/apply">
+    <input type="hidden" name="find" value="{{ find }}"><input type="hidden" name="replace" value="{{ replace }}">
+    {% if case_sensitive %}<input type="hidden" name="case_sensitive" value="true">{% endif %}
+    <label><input type="checkbox" name="save_rule" value="true" checked> Guardar como regla para futuras sesiones</label>
+    <label><input type="checkbox" name="add_glossary" value="true" checked> Agregar «{{ replace }}» al glosario</label>
+    <button>Aplicar</button>
+  </form>
+  {% else %}<p class="muted">No hay coincidencias.</p>{% endif %}
+  <p><a href="/campaigns/{{ c.id }}#correcciones">Volver</a></p>
+</div>
+{% endblock %}

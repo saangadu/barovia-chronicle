@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block nav %}<a href="/campaigns/{{ c.id }}">{{ c.name }}</a><a href="/campaigns/{{ c.id }}/lore">Mapa del lore</a>{% endblock %}
+{% block content %}
+<h1>{{ c.name }}</h1>
+
+<div class="card">
+  <h2>Sesiones</h2>
+  <table>
+    <tr><th>#</th><th>Título</th><th>Estado</th><th></th></tr>
+    {% for s in sessions %}
+    <tr>
+      <td>{{ s.number }}</td>
+      <td><a href="/sessions/{{ s.id }}">{{ s.title or "Sin título" }}</a></td>
+      <td><span class="badge s-{{ s.status }}">{{ STATUS_ES[s.status] }}</span> <span class="muted small">{{ s.stage }}</span></td>
+      <td class="small"><a href="/sessions/{{ s.id }}/notes">Notas</a> · <a href="/sessions/{{ s.id }}/diaries">Diarios</a></td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="muted">Sin sesiones.</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Subir sesión grabada</h2>
+  <form method="post" action="/campaigns/{{ c.id }}/sessions" enctype="multipart/form-data">
+    <div class="grid">
+      <label>Número <input type="number" name="number" value="{{ next_number }}" required></label>
+      <label>Título <input name="title" placeholder="Casa de la Muerte"></label>
+    </div>
+    <label>Audio (mp3, wav, m4a…) <input type="file" name="audio" accept="audio/*,video/*" required></label>
+    <label>Notas privadas del DM (solo van al diario del DM)
+      <textarea name="dm_private_notes" rows="3" placeholder="Secretos, lo que preparaste, lo que los jugadores no saben…"></textarea></label>
+    <label><input type="checkbox" name="wait_for_speakers" value="true" checked>
+      Pausar después de identificar hablantes para asignar nombres (recomendado)</label>
+    <button>Subir y procesar</button>
+  </form>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Jugadores</h2>
+    {% for p in players %}
+    <p>{{ p.name }} — <em>{{ p.character }}</em>
+      <form class="inline" method="post" action="/players/{{ p.id }}/delete"><button class="secondary small">Quitar</button></form></p>
+    {% else %}<p class="muted">Agrega a los jugadores y sus personajes.</p>{% endfor %}
+    <form method="post" action="/campaigns/{{ c.id }}/players">
+      <input name="name" placeholder="Jugador" required> <input name="character" placeholder="Personaje">
+      <button>Agregar</button>
+    </form>
+  </div>
+
+  <div class="card" id="glosario">
+    <h2>Glosario</h2>
+    <p class="muted small">Nombres que Whisper debe escribir bien (además de la lista base de Strahd).</p>
+    <p>{% for g in glossary %}<span class="badge">{{ g.term }}
+      <form class="inline" method="post" action="/glossary/{{ g.id }}/delete"><button class="secondary small" title="Quitar">×</button></form></span> {% endfor %}</p>
+    <form method="post" action="/campaigns/{{ c.id }}/glossary">
+      <input name="term" required placeholder="Ireena Kolyana"> <button>Agregar</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" id="correcciones">
+  <h2>Corrección de nombres (buscar y reemplazar en toda la campaña)</h2>
+  <form method="post" action="/campaigns/{{ c.id }}/corrections/preview">
+    <input name="find" required placeholder="Estrad"> → <input name="replace" required placeholder="Strahd">
+    <label><input type="checkbox" name="case_sensitive" value="true"> Distinguir mayúsculas</label>
+    <button>Vista previa</button>
+  </form>
+  {% if rules %}
+  <h2>Reglas guardadas (se aplican a nuevas transcripciones)</h2>
+  {% for r in rules %}<p>{{ r.find }} → {{ r.replace }}
+    <form class="inline" method="post" action="/corrections/{{ r.id }}/delete"><button class="secondary small">Quitar</button></form></p>{% endfor %}
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Voz del diario de los jugadores</h2>
+  <form method="post" action="/campaigns/{{ c.id }}/voice">
+    <textarea name="diary_voice" rows="3">{{ c.diary_voice }}</textarea>
+    <button>Guardar</button>
+  </form>
+</div>
+{% endblock %}

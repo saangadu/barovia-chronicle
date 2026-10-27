@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sesión {{ gs.number }}</title>
+  <style>
+    :root { --bg: #f6f1e7; --text: #2a221b; --accent: #7a1c26; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #161214; --text: #e8dfd2; --accent: #d0606c; } }
+    body { background: var(--bg); color: var(--text); font: 18px/1.7 Georgia, "Times New Roman", serif; margin: 0; }
+    article { max-width: 680px; margin: 0 auto; padding: 32px 16px; }
+    h1, h2 { color: var(--accent); font-weight: normal; }
+  </style>
+</head>
+<body><article>{{ d.text | md | safe }}</article></body>
+</html>
